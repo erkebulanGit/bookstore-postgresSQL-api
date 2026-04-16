@@ -3,6 +3,7 @@ package main
 import (
 	"bookstore/database"
 	"bookstore/handlers"
+	"bookstore/middleware"
 	"log"
 
 	"github.com/gin-gonic/gin"
@@ -13,22 +14,30 @@ func main() {
 
 	r := gin.Default()
 
-	// Books — 5 endpoints
+	r.POST("/auth/register", handlers.Register)
+	r.POST("/auth/login", handlers.Login)
+
+	r.GET("/authors", handlers.GetAuthors)
+	r.POST("/authors", handlers.CreateAuthor)
+	r.GET("/authors/:id", handlers.GetAuthorByID)
+
+	r.GET("/categories", handlers.GetCategories)
+	r.POST("/categories", handlers.CreateCategory)
+
+	auth := r.Group("/books")
+	auth.Use(middleware.AuthRequired())
+	{
+		auth.GET("/favorites", handlers.GetFavorites)
+		auth.PUT("/:id/favorites", handlers.AddToFavorites)
+		auth.DELETE("/:id/favorites", handlers.RemoveFromFavorites)
+	}
+
 	r.GET("/books", handlers.GetBooks)
 	r.POST("/books", handlers.CreateBook)
 	r.GET("/books/:id", handlers.GetBookByID)
 	r.PUT("/books/:id", handlers.UpdateBook)
 	r.DELETE("/books/:id", handlers.DeleteBook)
 
-	// Authors — 3 endpoints
-	r.GET("/authors", handlers.GetAuthors)
-	r.POST("/authors", handlers.CreateAuthor)
-	r.GET("/authors/:id", handlers.GetAuthorByID)
-
-	// Categories — 2 endpoints
-	r.GET("/categories", handlers.GetCategories)
-	r.POST("/categories", handlers.CreateCategory)
-
-	log.Println("Server running on :8080")
-	r.Run(":8080")
+	log.Println("Server running on :8082")
+	r.Run(":8082")
 }
